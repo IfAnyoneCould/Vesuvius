@@ -11,6 +11,7 @@ from game.states.turnscreen import TurnScreen
 from game.states.setupscreen import SetupScreen
 from game.states.raid import Raid
 from game.states.deposit import Deposit
+from game.states.win import Win
 from game.stateselector import StateSelector
 from engine.systems import rfid, checkwin, inits
 from engine.core.container import HandlerContainer
@@ -42,6 +43,7 @@ class Game:
             "setup_screen": self.setup_screen,
             "raid": self.raid,
             "deposit": self.deposit,
+            "win": self.win,
         }
         self.ids = {}
         self.state_selector = StateSelector(ctx)
@@ -116,6 +118,12 @@ class Game:
         s = Deposit(self.ids, self.ctx)
         s.run()
 
+    def win(self):
+        s = Win(self.winner, self.ctx)
+        s.run()
+        self.started = False
+        self.set_state("mode_select")
+
     def process_unit_actions(self, ids):
         if not self.unit_actions:
             player_id = self.player_order[self.turn]
@@ -188,19 +196,25 @@ class Game:
         self.started = True
 
     def advance_turn(self):
-        # TODO this system is very easy to exploit rn, but that can be fixed later
         self.turn += 1
         self.unit_actions.clear()
         if self.turn == len(self.player_order):
             self.turn = 0
             self.round += 1
-            self.check_win()
+            if self.check_win():
+                self.set_state("win")
 
     def check_win(self):
         winner = checkwin.check_win(self.player_order, self.ctx.handlers)
         if winner is not None:
             self.set_state("win")
-            self.winner = winner
+            region = self.ctx.handlers.player_handler.get_region(winner)
+            self.winner = self.ctx.handlers.region_handler.get_name(region)
+            return True
+        elif self.round == self.ctx.engine_config.game.max_rounds:
+            self.winner = "volcano"
+            return True
+        return False
 
     def loop(self):
         while self.running:

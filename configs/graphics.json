@@ -139,6 +139,36 @@
       "palette_path": "/sd/palettes/deposit.pal",
       "sizex": 1280,
       "sizey": 240
+    },
+    "win_forest": {
+      "path": "/sd/textures/win_forest.raw",
+      "palette_path": "/sd/palettes/win_forest.pal",
+      "sizex": 1280,
+      "sizey": 240
+    },
+    "win_desert": {
+      "path": "/sd/textures/win_desert.raw",
+      "palette_path": "/sd/palettes/win_desert.pal",
+      "sizex": 1280,
+      "sizey": 240
+    },
+    "win_mountains": {
+      "path": "/sd/textures/win_mountains.raw",
+      "palette_path": "/sd/palettes/win_mountains.pal",
+      "sizex": 1280,
+      "sizey": 240
+    },
+    "win_tundra": {
+      "path": "/sd/textures/win_tundra.raw",
+      "palette_path": "/sd/palettes/win_tundra.pal",
+      "sizex": 1280,
+      "sizey": 240
+    },
+    "volcano": {
+      "path": "/sd/textures/volcano.raw",
+      "palette_path": "/sd/palettes/volcano.pal",
+      "sizex": 1280,
+      "sizey": 240
     }
   },
   "texturemaps": {
@@ -256,6 +286,31 @@
       "source_texture": "deposit",
       "rows": 1,
       "cols": 4
+    },
+    "win_forest": {
+      "source_texture": "win_forest",
+      "rows": 1,
+      "cols": 4
+    },
+    "win_desert": {
+      "source_texture": "win_desert",
+      "rows": 1,
+      "cols": 4
+    },
+    "win_mountains": {
+      "source_texture": "win_mountains",
+      "rows": 1,
+      "cols": 4
+    },
+    "win_tundra": {
+      "source_texture": "win_tundra",
+      "rows": 1,
+      "cols": 4
+    },
+    "volcano": {
+      "source_texture": "volcano",
+      "rows": 1,
+      "cols": 4
     }
   },
   "animations": {
@@ -309,6 +364,36 @@
     },
     "deposit": {
       "source_map": "deposit",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
+    },
+    "win_forest": {
+      "source_map": "win_forest",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
+    },
+    "win_desert": {
+      "source_map": "win_desert",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
+    },
+    "win_mountains": {
+      "source_map": "win_mountains",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
+    },
+    "win_tundra": {
+      "source_map": "win_tundra",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
+    },
+    "volcano": {
+      "source_map": "volcano",
       "start_frame": 0,
       "end_frame": 3,
       "time_step_ms": 750
