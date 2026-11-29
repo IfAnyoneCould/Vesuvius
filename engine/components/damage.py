@@ -41,4 +41,4 @@ class UnitDamageHandler:
         self._damage[id] = val
 
     def get_base_damage(self, id):
-        return self._base_damage[id]
+        return self._base_damage.get(id)

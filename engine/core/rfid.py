@@ -46,6 +46,12 @@ class RFIDProcessor:
         _, r_piece, r_region = self.decode_rfid(rfid)
         return r_piece == piece and r_region == region
 
+    def write_position(self, position, rfid):
+        _, piece, region = self.poll_position(position)
+        if not self.verify_data(piece, region, rfid):
+            return False
+        return self.scanners.write_position(position, rfid)
+
     def write_index(self, index, rfid):
         _, piece, region = self.poll_index(index)
         if not self.verify_data(piece, region, rfid):

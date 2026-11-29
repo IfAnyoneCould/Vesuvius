@@ -61,10 +61,10 @@ class UnitGoldHandler:
         self._transported_gold[id] = 0
 
     def get_gold(self, id):
-        return self._gold[id]
+        return self._gold.get(id)
 
     def get_transported_gold(self, id):
-        return self._transported_gold[id]
+        return self._transported_gold.get(id)
 
     def add_transported_gold(self, id, val):
         self._transported_gold[id] += val
@@ -88,7 +88,7 @@ class CastleGoldHandler:
         self._gold[id] = self.config.player.start_gold
 
     def get_gold(self, id):
-        return self._gold[id]
+        return self._gold.get(id)
 
     def set_gold(self, id, val):
         self._gold[id] = val

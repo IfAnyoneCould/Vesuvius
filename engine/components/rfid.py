@@ -28,7 +28,8 @@ class RFIDHandler(HandlerTemplate):
         self.ids.pop(id, None)
 
     def get(self, id):
-        return self.ids[id].get(id)
+        handler = self.ids.get(id)
+        return None if handler is None else handler.get(id)
 
     def get_id_from_rfid(self, rfid):
         return self._rfid_to_piece.get(rfid)

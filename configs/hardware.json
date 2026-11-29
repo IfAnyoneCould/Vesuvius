@@ -23,8 +23,8 @@
       "center": 0,
       "left_one": 1,
       "left_two": 2,
-      "right_one": 4,
-      "right_two": 5
+      "right_one": 3,
+      "right_two": 4
     },
     "shared": {
       "spi_id": 0,

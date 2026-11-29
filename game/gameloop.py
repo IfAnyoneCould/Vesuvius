@@ -5,7 +5,13 @@ from game.states.startmenu import StartMenu
 from game.states.testing import Testing
 from game.states.displaytags import ShowTags
 from game.states.battle import Battle
-import time
+from game.states.selectorerror import SelectError
+from game.states.playerinit import PlayerInit
+from game.stateselector import StateSelector
+from engine.systems import rfid, checkwin, inits
+from engine.core.container import HandlerContainer
+import engine.core.entity as Entity
+import time, gc
 
 
 class Game:
@@ -15,6 +21,7 @@ class Game:
         self.turn = 0
         self.player_order = []
         self.running = True
+        self.started = False
         self.last_state = "start_menu"
         self.state = "start_menu"
         self.states = {
@@ -23,12 +30,23 @@ class Game:
             "testing": self.testing,
             "display_rfids": self.display_rfids,
             "battle": self.battle,
+            "selector_error": self.selector_error,
+            "farm": self.farm,
+            "skip": self.skip,
+            "start_game": self.start_game,
         }
         self.ids = {}
+        self.state_selector = StateSelector(ctx)
+        self.error = None
+        self.winner = None
 
     def set_state(self, state):
         self.last_state = self.state
         self.state = state
+
+    def go_back_state(self):
+        # don't set last state to avoid getting into a circle
+        self.state = self.last_state
 
     def start_menu(self):
         s = StartMenu(self.ctx)
@@ -39,9 +57,9 @@ class Game:
         s = ModeSelect(self.ctx)
         mode = s.run()
         if mode == "standard":
-            self.set_state("player_init")
+            self.set_state("start_game")
         elif mode == "back":
-            self.set_state(self.last_state)
+            self.go_back_state()
         elif mode == "test1":
             self.set_state("display_rfids")
         else:
@@ -50,7 +68,7 @@ class Game:
     def testing(self):
         s = Testing(self.ctx)
         s.run()
-        self.set_state(self.last_state)
+        self.go_back_state()
 
     def display_rfids(self):
         s = ShowTags(self.ctx)
@@ -61,11 +79,94 @@ class Game:
         s = Battle(self.ids, self.ctx)
         s.run()
 
-    def start(self):
+    def selector_error(self):
+        s = SelectError(self.error, self.ctx)
+        s.run()
+
+    def farm(self):
+        s = Farm(self.player_order[self.turn], self.ids, self.ctx)
+        s.run()
+
+    def skip(self):
         pass
+
+    def start_game(self):
+        # init players, set player order, etc
+        Entity.reset()
+        self.player_order = []
+        self.turn = 0
+        self.round = 0
+        self.ctx.handlers = HandlerContainer(self.ctx.engine_config)
+        gc.collect()
+        inits.init_regions(self.ctx.handlers, self.ctx.rfid_processor)
+        done = False
+        while not done and len(self.player_order) < self.ctx.engine_config.player.count:
+            while True:
+                self.ctx.buttons.update(time.ticks_ms())
+                if self.ctx.buttons.is_pressed("a"):
+                    break
+                elif self.ctx.buttons.is_pressed("b") and len(self.player_order) > 0:
+                    done = True
+                    break
+                time.sleep_ms(1)
+            if not done:
+                ids = self.ctx.rfid_processor.poll_all()
+                if not self.state_selector.verify_player_init(ids):
+                    # do something here that displays a message to the player
+                    pass
+                else:
+                    s = PlayerInit(ids, self.ctx)
+                    player_id, to_write = s.run()
+
+                    # to make pyright happy
+                    if to_write is None:
+                        raise ValueError("initplayer state failed")
+
+                    for p, id in to_write.items():
+                        tag = self.ctx.handlers.rfid_handler.get(id)
+                        if not self.ctx.rfid_processor.write_position(p, tag):
+                            raise ValueError(
+                                "writing player data failed"
+                            )  # raising is dumh here, just want to try this for testing
+
+                    self.player_order.append(player_id)
+        self.started = True
+
+    def advance_turn(self):
+        # TODO this system is very easy to exploit rn, but that can be fixed later
+        self.turn += 1
+        if self.turn == len(self.player_order):
+            self.turn = 0
+            self.round += 1
+            self.check_win()
+
+    def check_win(self):
+        winner = checkwin.check_win(self.player_order, self.ctx.handlers)
+        if winner is not None:
+            self.set_state("win")
+            self.winner = winner
 
     def loop(self):
         while self.running:
-            # in here run a function that looks at the current turn, round and rfid tags
+            # still need to figure out logic for how to advance a turn. i think use b to end turn
+            while self.started:
+                self.ctx.buttons.update(time.ticks_ms())
+                if self.ctx.buttons.is_pressed("a"):
+                    self.ids = rfid.get_ids_from_scanners(
+                        self.ctx.scanners, self.ctx.rfid_processor, self.ctx.handlers
+                    )
+                    s = self.state_selector.select(
+                        self.player_order[self.turn], self.ids
+                    )
+                    self.set_state(s.type)
+                    if s.error is not None:
+                        self.error = s.error
+                        self.set_state("selector_error")
+                    break
+                if self.ctx.buttons.is_pressed("b"):
+                    self.set_state("skip")
+                    self.advance_turn()
+                    break
+                time.sleep_ms(1)
             self.states[self.state]()
             time.sleep_ms(1)

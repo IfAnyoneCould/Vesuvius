@@ -2,15 +2,46 @@ from game.context import GameContext
 
 
 class SelectorReturn:
-    def __init__(self, type, ids, error=None) -> None:
+    def __init__(self, type, error=None) -> None:
         self.type = type
-        self.ids = ids
         self.error = error
 
 
 class StateSelector:
     def __init__(self, ctx: GameContext) -> None:
         self.ctx = ctx
+
+    def verify_player_init(self, rfids):
+        center = rfids.get("center")
+        if center is None:
+            return False
+
+        if center[1] != "castle":
+            return False
+
+        region = self.ctx.handlers.region_handler.get_id(center[2])
+        if region is None:
+            return False
+        if self.ctx.handlers.player_handler.get_player_from_region(region) is not None:
+            return False
+
+        no_c = [id for p, id in rfids.items() if p != "center"]
+
+        if len(no_c) != self.ctx.engine_config.player.units:
+            return False
+
+        for u in no_c:
+            if self.ctx.handlers.rfid_handler.get(u[0]) is not None:
+                return False
+
+            # there are some names that break this, but i doubt it will be a problem
+            if getattr(self.ctx.engine_config.unit, u[1], None) is None:
+                return False
+
+            if u[2] != center[2]:
+                return False
+
+        return True
 
     def non_center_by_player(self, no_c):
         s: dict[int | str, list] = {}
@@ -27,12 +58,23 @@ class StateSelector:
         if center is None:
             return "empty", None, None
         player_info = self.ctx.handlers.player_handler.get_player_from_id(center)
+        if player_info["owner"] is None:
+            if self.ctx.handlers.region_handler.get_name(center) is None:
+                return None, None, None
+            return center, "region", None
         return center, player_info["type"], player_info["owner"]
 
     def check_types(self, no_c, *types):
         for u in no_c:
             kind = self.ctx.handlers.player_handler.get_player_from_id(u)["type"]
             if kind not in types:
+                return False
+        return True
+
+    def check_regions(self, no_c, *regions):
+        for r in no_c:
+            region = self.ctx.handlers.region_handler.get_name(r)
+            if region not in regions:
                 return False
         return True
 
@@ -44,33 +86,27 @@ class StateSelector:
 
         if c_type == "region":
             if len(no_c_by_p) > 1:
-                return SelectorReturn(
-                    "farm", ids, "can only farm with one players units"
-                )
+                return SelectorReturn("farm", "can only farm with one players units")
             elif len(no_c_by_p) == 0:
-                return SelectorReturn("farm", ids, "add units to farm")
+                return SelectorReturn("farm", "add units to farm")
             elif not self.check_types(no_c, "unit"):
-                return SelectorReturn(
-                    "farm", ids, "can only farm with unit type pieces"
-                )
+                return SelectorReturn("farm", "can only farm with unit type pieces")
             elif no_c_by_p.get(player_id) is None:
-                return SelectorReturn("farm", ids, "can only farm with own units")
-            return SelectorReturn("farm", ids)
+                return SelectorReturn("farm", "can only farm with own units")
+            return SelectorReturn("farm")
         elif c_type == "castle":
             # this is where depositing and raiding will be handled
             pass
         elif c_type == "unit":
-            return SelectorReturn(None, ids, "remove unit from center")
+            return SelectorReturn(None, "remove unit from center")
         elif c_type == "empty":
             if len(no_c) != 2:
-                return SelectorReturn("battle", ids, "can only battle with 2 units")
+                return SelectorReturn("battle", "can only battle with 2 units")
             elif len(no_c_by_p) != 2:
-                return SelectorReturn("battle", ids, "can only battle with 2 players")
+                return SelectorReturn("battle", "can only battle with 2 players")
             elif not self.check_types(no_c, "unit"):
-                return SelectorReturn(
-                    "battle", ids, "can only battle with unit type pieces"
-                )
+                return SelectorReturn("battle", "can only battle with unit type pieces")
             elif no_c_by_p.get(player_id) is None:
-                return SelectorReturn("battle", ids, "active player must be in battle")
-            return SelectorReturn("battle", ids)
-        return SelectorReturn(None, None, "unrecognized center")
+                return SelectorReturn("battle", "active player must be in battle")
+            return SelectorReturn("battle")
+        return SelectorReturn(None, "unrecognized center")

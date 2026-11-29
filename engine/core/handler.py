@@ -13,7 +13,7 @@ class HandlerTemplate:
         self.ids[id] = handler
 
     def get_handler(self, id):
-        return self.ids[id]
+        return self.ids.get(id)
 
     def check_kind(self, id, *kinds) -> bool:
         handlers = []

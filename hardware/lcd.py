@@ -86,3 +86,8 @@ class LCD:
 
     def get_font_size(self, font):
         return (self.fonts[font].max_width(), self.fonts[font].height())
+
+    def clear_screen(self, color=0xFFFF):
+        fb = framebuf.FrameBuffer(self.mv, self.resx, self.resy, framebuf.RGB565)
+        fb.fill(color)
+        self.write_screen(0, 0, self.resx, self.resy)

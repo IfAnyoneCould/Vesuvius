@@ -1,12 +1,20 @@
 from engine.core.rfid import RFIDProcessor
+from engine.core.container import HandlerContainer
 from hardware.scanners import Scanners
 
 
-def get_ids_from_scanners(scanners: Scanners, processor: RFIDProcessor):
+def get_ids_from_scanners(
+    scanners: Scanners, processor: RFIDProcessor, handlers: HandlerContainer
+):
     rfids = scanners.poll_all()
     results = {}
     for k, v in rfids.items():
-        results[k] = processor.decode_rfid(v)[0]
+        decoded = processor.decode_rfid(v)
+        results[k] = (
+            decoded[0]
+            if decoded[1] != "region"
+            else handlers.region_handler.get_id(decoded[2])
+        )
     return results
 
 

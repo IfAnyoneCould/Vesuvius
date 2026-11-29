@@ -59,6 +59,10 @@ class Scanners:
             result += bytes(data)
         return result[: (end - start) * self.config.scanners.memory_block.page_size]
 
+    def check_write(self, index, tag):
+        read_tag = self.poll_index(index)
+        return read_tag == tag
+
     def write_index(self, index, tag):
         scanner = self.scanners[index]
         if not self.select_tag(scanner):
@@ -76,7 +80,7 @@ class Scanners:
                 raise ValueError(
                     f"writing data {data} to address {addr} on scanner {index} failed"
                 )  # ik this is the wrong error type, but idk the correct one
-        return True
+        return self.check_write(index, tag)
 
     def write_position(self, position, tag):
         index = self.get_index_from_position(position)

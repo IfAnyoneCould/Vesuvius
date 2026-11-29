@@ -6,17 +6,14 @@ from engine.core.container import HandlerContainer
 from engine.core.rfid import RFIDProcessor
 
 
-def new_player(handlers: HandlerContainer, rfid_processor: RFIDProcessor):
+def new_player(handlers: HandlerContainer, rfid_processor: RFIDProcessor, region_id):
     id = Entity.get_id()
     handlers.player_handler.add(id)
     castle_id = Castle.new_castle(handlers)
     handlers.player_handler.add_castle(id, castle_id)
-    region_id = Regions.new_region(handlers)
     handlers.player_handler.add_region(id, region_id)
     region = handlers.region_handler.get_name(region_id)
     castle_rfid = rfid_processor.encode_rfid(castle_id, "castle", region)
-    region_rfid = rfid_processor.encode_rfid(region_id, "region", region)
-    handlers.rfid_handler.add(region_id, rfid=region_rfid)
     handlers.rfid_handler.add(castle_id, rfid=castle_rfid)
     return id
 

@@ -15,10 +15,9 @@ def main():
     processor = RFIDProcessor(scanners, econfig)
 
     while True:
-        id = input("id: ")
         piece = input("piece: ")
         region = input("region: ")
-        tag = processor.encode_rfid(int(id), piece, region)
+        tag = processor.encode_rfid(0, piece, region)
         for s in range(config.scanners.count):
             if scanners.write_index(s, tag):  # just going to write to all of them
                 print("success")

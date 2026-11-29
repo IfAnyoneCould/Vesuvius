@@ -120,7 +120,7 @@ class StandardPlayerHandler:
         return self._castle.get(id, None)
 
     def get_units(self, id):
-        return self._units[id]
+        return self._units.get(id)
 
     def add_region(self, player_id, region_id):
         self._region[player_id] = region_id

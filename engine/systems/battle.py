@@ -1,5 +1,5 @@
 from engine.core.container import HandlerContainer
-from engine.systems.battle import battle
+from engine.systems.respawn import respawn
 import random as rand
 
 
@@ -12,17 +12,19 @@ def battle(unit1, unit2, handlers: HandlerContainer):
         damage[i] = handlers.damage_handler.get_damage(units[i])
         health[i] = handlers.health_handler.get_health(units[i])
 
-    dealt = [0, 0]
+    dealt = [0.0, 0.0]
+    share = [0.0, 0.0]
     for i in range(len(dealt)):
         for r in range(handlers.config.battle.dice_rolls):
             dealt[i] += rand.randint(0, damage[i])
-        dealt[i] /= max(damage[0], damage[1]) * handlers.config.battle.dice_rolls
-        dealt[i] *= health[1 - i]  # scale damage from 0 to health
+        dealt[i] /= handlers.config.battle.dice_rolls
+        share[i] = dealt[i]
+        share[i] /= health[1 - i]
 
-    if dealt[0] == dealt[1]:
+    if share[0] == share[1]:
         return battle(unit1, unit2, handlers)
 
-    winner = 1 if dealt[1] > dealt[0] else 0
+    winner = 1 if share[1] > share[0] else 0
     loser = 1 - winner
 
     handlers.gold_handler.add_gold(
@@ -30,8 +32,9 @@ def battle(unit1, unit2, handlers: HandlerContainer):
     )
     handlers.gold_handler.set_gold(units[loser], 0)
 
-    # too lazy to add the set_health method rn
-    handlers.health_handler.add_health(units[loser], -health[loser])
-    handlers.health_handler.add_health(units[winner], -dealt[loser])
+    respawn(units[loser], handlers)
+    handlers.health_handler.add_health(
+        units[winner], -min(dealt[loser], health[winner] - 1)
+    )
 
     return winner, dealt, damage, health

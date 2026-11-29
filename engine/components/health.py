@@ -57,13 +57,13 @@ class UnitHealthHandler:
         self._max_health.pop(id, None)
 
     def get_health(self, id):
-        return self._health[id]
+        return self._health.get(id)
 
     def get_max_health(self, id):
-        return self._max_health[id]
+        return self._max_health.get(id)
 
     def get_base_health(self, id):
-        return self._base_health[id]
+        return self._base_health.get(id)
 
     def add_health(self, id, val):
         self._health[id] = min(self.get_max_health(id), self.get_health(id) + val)
