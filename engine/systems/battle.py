@@ -27,9 +27,9 @@ def battle(unit1, unit2, handlers: HandlerContainer):
     winner = 1 if share[1] > share[0] else 0
     loser = 1 - winner
 
-    handlers.gold_handler.add_gold(
-        units[winner], handlers.gold_handler.get_gold(units[loser])
-    )
+    gold = handlers.gold_handler.get_gold(units[loser])
+
+    handlers.gold_handler.add_gold(units[winner], gold)
     handlers.gold_handler.set_gold(units[loser], 0)
 
     respawn(units[loser], handlers)
@@ -37,4 +37,4 @@ def battle(unit1, unit2, handlers: HandlerContainer):
         units[winner], -min(dealt[loser], health[winner] - 1)
     )
 
-    return winner, dealt, damage, health
+    return winner, dealt, damage, health, gold

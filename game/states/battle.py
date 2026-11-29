@@ -30,7 +30,9 @@ class Battle:
         anim.unload()
 
     def run(self):
-        battle(self.ids[0], self.ids[1], self.ctx.handlers)
+        winner, dealt, damage, health, gold = battle(
+            self.ids[0], self.ids[1], self.ctx.handlers
+        )
         anim = Animation("battle", self.ctx.sd, self.ctx.graphics_config)
         self.thread.start((self.render, (anim,), self.render_cleanup, (anim,)))
         while self.thread.running:
@@ -41,11 +43,21 @@ class Battle:
         self.thread.wait()
 
         bg = Sprite("some background", self.ctx.sd, self.ctx.graphics_config)
-        bg.load()
-        bg.draw(self.ctx.lcd)
 
         try:
-            # draw all of the information from the battle here
+            bg.load()
+            bg.write_buffer(self.ctx.lcd)
+            width, height = self.ctx.lcd.resx, self.ctx.lcd.resy
+            player_id = self.ctx.handlers.player_handler.get_player_from_unit(
+                self.ids[winner]
+            )
+            region_id = self.ctx.handlers.player_handler.get_region(player_id)
+            region = self.ctx.handlers.region_handler.get_name(region_id)
+            self.ctx.lcd.write_text(f"Winner: {region}", 10, 10, width, height, "body")
+            self.ctx.lcd.write_text(
+                f"Winner took {gold} gold", 10, 50, width, height, "body"
+            )
+            bg.write_screen(self.ctx.lcd)
 
             self.ctx.buttons.update(time.ticks_ms())
             while not self.ctx.buttons.is_pressed("a"):

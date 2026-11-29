@@ -27,7 +27,9 @@ class TurnScreen:
                 f"Round: {self.round + 1}", 10, 10, width, height, "body"
             )
             self.ctx.lcd.write_text(f"Player: {region}", 10, 50, width, height, "body")
-            self.ctx.lcd.write_text(f"Gold: {gold}", 10, 90, width, height, "body")
+            self.ctx.lcd.write_text(
+                f"Castle Gold: {gold}", 10, 90, width, height, "body"
+            )
             bg.write_screen(self.ctx.lcd)
         finally:
             bg.unload()

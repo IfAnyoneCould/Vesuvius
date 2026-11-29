@@ -82,7 +82,7 @@ class Game:
 
     def battle(self):
         s = Battle(self.ids, self.ctx)
-        s.run()
+        golf = s.run()
 
     def selector_error(self):
         s = SelectError(self.error, self.ctx)
@@ -150,11 +150,11 @@ class Game:
                 try:
                     ids = self.ctx.rfid_processor.poll_all()
                 except ValueError:
-                    self.error = "scan failed, try again"
+                    self.error = "scan failed,\ntry again"
                     self.selector_error()
                     continue
                 if not self.state_selector.verify_player_init(ids):
-                    self.error = "bad setup for player init"
+                    self.error = "bad setup\nfor player init"
                     self.selector_error()
                 else:
                     s = PlayerInit(ids, self.ctx)
@@ -205,7 +205,7 @@ class Game:
                             self.ctx.handlers,
                         )
                     except ValueError:
-                        self.error = "scan failed, try again"
+                        self.error = "scan failed,\ntry again"
                         self.set_state("selector_error")
                         break
                     s = self.state_selector.select(
@@ -216,7 +216,7 @@ class Game:
                         self.error = s.error
                         self.set_state("selector_error")
                     elif not self.process_unit_actions(self.ids):
-                        self.error = f"units can only play {self.ctx.engine_config.player.actions_per_unit} action(s)"
+                        self.error = f"units can only\nplay {self.ctx.engine_config.player.actions_per_unit} action(s)"
                         self.set_state("selector_error")
                     break
                 if self.ctx.buttons.is_pressed("b"):

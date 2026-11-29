@@ -86,27 +86,29 @@ class StateSelector:
 
         if c_type == "region":
             if len(no_c_by_p) > 1:
-                return SelectorReturn("farm", "can only farm with one players units")
+                return SelectorReturn("farm", "can only farm with\none players units")
             elif len(no_c_by_p) == 0:
                 return SelectorReturn("farm", "add units to farm")
             elif not self.check_types(no_c, "unit"):
-                return SelectorReturn("farm", "can only farm with unit type pieces")
+                return SelectorReturn("farm", "can only farm with\nunit type pieces")
             elif no_c_by_p.get(player_id) is None:
-                return SelectorReturn("farm", "can only farm with own units")
+                return SelectorReturn("farm", "can only farm\nwith own units")
             return SelectorReturn("farm")
         elif c_type == "castle":
             # this is where depositing and raiding will be handled
             pass
         elif c_type == "unit":
-            return SelectorReturn(None, "remove unit from center")
+            return SelectorReturn(None, "remove unit\nfrom center")
         elif c_type == "empty":
             if len(no_c) != 2:
-                return SelectorReturn("battle", "can only battle with 2 units")
+                return SelectorReturn("battle", "can only battle\nwith 2 units")
             elif len(no_c_by_p) != 2:
-                return SelectorReturn("battle", "can only battle with 2 players")
+                return SelectorReturn("battle", "can only battle\nwith 2 players")
             elif not self.check_types(no_c, "unit"):
-                return SelectorReturn("battle", "can only battle with unit type pieces")
+                return SelectorReturn(
+                    "battle", "can only battle\nwith unit type\npieces"
+                )
             elif no_c_by_p.get(player_id) is None:
-                return SelectorReturn("battle", "active player must be in battle")
+                return SelectorReturn("battle", "active player\nmust be in battle")
             return SelectorReturn("battle")
         return SelectorReturn(None, "unrecognized center")
