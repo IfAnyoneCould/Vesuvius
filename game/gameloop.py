@@ -7,6 +7,8 @@ from game.states.displaytags import ShowTags
 from game.states.battle import Battle
 from game.states.selectorerror import SelectError
 from game.states.playerinit import PlayerInit
+from game.states.turnscreen import TurnScreen
+from game.states.setupscreen import SetupScreen
 from game.stateselector import StateSelector
 from engine.systems import rfid, checkwin, inits
 from engine.core.container import HandlerContainer
@@ -34,6 +36,8 @@ class Game:
             "farm": self.farm,
             "skip": self.skip,
             "start_game": self.start_game,
+            "turn_screen": self.turn_screen,  # these two dont really need to be here, but why not
+            "setup_screen": self.setup_screen,
         }
         self.ids = {}
         self.state_selector = StateSelector(ctx)
@@ -91,6 +95,15 @@ class Game:
     def skip(self):
         pass
 
+    def turn_screen(self):
+        player_id = self.player_order[self.turn]
+        s = TurnScreen(player_id, self.round, self.ctx)
+        s.run()
+
+    def setup_screen(self):
+        s = SetupScreen(len(self.player_order) + 1, self.ctx)
+        s.run()
+
     def process_unit_actions(self, ids):
         if not self.unit_actions:
             player_id = self.player_order[self.turn]
@@ -124,6 +137,7 @@ class Game:
         inits.init_regions(self.ctx.handlers, self.ctx.rfid_processor)
         done = False
         while not done and len(self.player_order) < self.ctx.engine_config.player.count:
+            self.setup_screen()
             while True:
                 self.ctx.buttons.update(time.ticks_ms())
                 if self.ctx.buttons.is_pressed("a"):
@@ -179,6 +193,8 @@ class Game:
     def loop(self):
         while self.running:
             # still need to figure out logic for how to advance a turn. i think use b to end turn
+            if self.started:
+                self.turn_screen()
             while self.started:
                 self.ctx.buttons.update(time.ticks_ms())
                 if self.ctx.buttons.is_pressed("a"):
