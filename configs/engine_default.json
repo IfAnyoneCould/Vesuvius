@@ -2,7 +2,8 @@
   "player": {
     "count": 4,
     "units": 3,
-    "start_gold": 0
+    "start_gold": 0,
+    "actions_per_unit": 2
   },
   "battle": {
     "dice_rolls": 6

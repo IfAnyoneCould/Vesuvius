@@ -39,6 +39,7 @@ class Game:
         self.state_selector = StateSelector(ctx)
         self.error = None
         self.winner = None
+        self.unit_actions = {}
 
     def set_state(self, state):
         self.last_state = self.state
@@ -90,6 +91,28 @@ class Game:
     def skip(self):
         pass
 
+    def process_unit_actions(self, ids):
+        if not self.unit_actions:
+            player_id = self.player_order[self.turn]
+            units = self.ctx.handlers.player_handler.get_units(player_id)
+
+            self.unit_actions = {
+                u: self.ctx.engine_config.player.actions_per_unit for u in units
+            }
+
+        units = [u for p, u in ids.items() if p != "center"]
+        to_sub = []
+        for u in units:
+            energy = self.unit_actions.get(u)
+            if energy is not None:
+                if energy - 1 < 0:
+                    return False
+                else:
+                    to_sub.append(u)
+        for u in to_sub:
+            self.unit_actions[u] -= 1
+        return True
+
     def start_game(self):
         # init players, set player order, etc
         Entity.reset()
@@ -110,10 +133,15 @@ class Game:
                     break
                 time.sleep_ms(1)
             if not done:
-                ids = self.ctx.rfid_processor.poll_all()
+                try:
+                    ids = self.ctx.rfid_processor.poll_all()
+                except ValueError:
+                    self.error = "scan failed, try again"
+                    self.selector_error()
+                    continue
                 if not self.state_selector.verify_player_init(ids):
-                    # do something here that displays a message to the player
-                    pass
+                    self.error = "bad setup for player init"
+                    self.selector_error()
                 else:
                     s = PlayerInit(ids, self.ctx)
                     player_id, to_write = s.run()
@@ -130,11 +158,13 @@ class Game:
                             )  # raising is dumh here, just want to try this for testing
 
                     self.player_order.append(player_id)
+
         self.started = True
 
     def advance_turn(self):
         # TODO this system is very easy to exploit rn, but that can be fixed later
         self.turn += 1
+        self.unit_actions.clear()
         if self.turn == len(self.player_order):
             self.turn = 0
             self.round += 1
@@ -152,15 +182,25 @@ class Game:
             while self.started:
                 self.ctx.buttons.update(time.ticks_ms())
                 if self.ctx.buttons.is_pressed("a"):
-                    self.ids = rfid.get_ids_from_scanners(
-                        self.ctx.scanners, self.ctx.rfid_processor, self.ctx.handlers
-                    )
+                    try:
+                        self.ids = rfid.get_ids_from_scanners(
+                            self.ctx.scanners,
+                            self.ctx.rfid_processor,
+                            self.ctx.handlers,
+                        )
+                    except ValueError:
+                        self.error = "scan failed, try again"
+                        self.set_state("selector_error")
+                        break
                     s = self.state_selector.select(
                         self.player_order[self.turn], self.ids
                     )
                     self.set_state(s.type)
                     if s.error is not None:
                         self.error = s.error
+                        self.set_state("selector_error")
+                    elif not self.process_unit_actions(self.ids):
+                        self.error = f"units can only play {self.ctx.engine_config.player.actions_per_unit} action(s)"
                         self.set_state("selector_error")
                     break
                 if self.ctx.buttons.is_pressed("b"):

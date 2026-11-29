@@ -6,6 +6,7 @@ class Player:
         self.count: int = data["count"]
         self.units: int = data["units"]
         self.start_gold: int = data["start_gold"]
+        self.actions_per_unit: int = data["actions_per_unit"]
 
 
 class Battle:
