@@ -14,6 +14,12 @@ class Battle:
         self.dice_rolls = data["dice_rolls"]
 
 
+class Raid:
+    def __init__(self, data) -> None:
+        self.actions_needed = data["actions_needed"]
+        self.share_taken = data["share_taken"]
+
+
 class _Dev_Unit_:
     def __init__(self, data) -> None:
         self.base_health = data["base_health"]
@@ -79,6 +85,7 @@ class Config:
     def __init__(self, data):
         self.player = Player(data["player"])
         self.battle = Battle(data["battle"])
+        self.raid = Raid(data["raid"])
         self.unit = Unit(data["unit"])
         self.game = Game(data["game"])
         self.regions = Regions(data["regions"])

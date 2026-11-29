@@ -31,6 +31,114 @@
       "palette_path": "/sd/palettes/menu_boxes.pal",
       "sizex": 480,
       "sizey": 60
+    },
+    "battle_bg": {
+      "path": "/sd/textures/battle_bg.raw",
+      "palette_path": "/sd/palettes/battle_bg.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "setup_screen": {
+      "path": "/sd/textures/setup_screen.raw",
+      "palette_path": "/sd/palettes/setup_screen.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "turn_forest": {
+      "path": "/sd/textures/turn_forest.raw",
+      "palette_path": "/sd/palettes/turn_forest.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "init_forest": {
+      "path": "/sd/textures/init_forest.raw",
+      "palette_path": "/sd/palettes/init_forest.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "turn_desert": {
+      "path": "/sd/textures/turn_desert.raw",
+      "palette_path": "/sd/palettes/turn_desert.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "init_desert": {
+      "path": "/sd/textures/init_desert.raw",
+      "palette_path": "/sd/palettes/init_desert.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "turn_mountains": {
+      "path": "/sd/textures/turn_mountains.raw",
+      "palette_path": "/sd/palettes/turn_mountains.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "init_mountains": {
+      "path": "/sd/textures/init_mountains.raw",
+      "palette_path": "/sd/palettes/init_mountains.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "turn_tundra": {
+      "path": "/sd/textures/turn_tundra.raw",
+      "palette_path": "/sd/palettes/turn_tundra.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "init_tundra": {
+      "path": "/sd/textures/init_tundra.raw",
+      "palette_path": "/sd/palettes/init_tundra.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "battle": {
+      "path": "/sd/textures/battle.raw",
+      "palette_path": "/sd/palettes/battle.pal",
+      "sizex": 1280,
+      "sizey": 240
+    },
+    "farm_forest": {
+      "path": "/sd/textures/farm_forest.raw",
+      "palette_path": "/sd/palettes/farm_forest.pal",
+      "sizex": 1280,
+      "sizey": 240
+    },
+    "farm_desert": {
+      "path": "/sd/textures/farm_desert.raw",
+      "palette_path": "/sd/palettes/farm_desert.pal",
+      "sizex": 1280,
+      "sizey": 240
+    },
+    "farm_mountains": {
+      "path": "/sd/textures/farm_mountains.raw",
+      "palette_path": "/sd/palettes/farm_mountains.pal",
+      "sizex": 1280,
+      "sizey": 240
+    },
+    "raid_results": {
+      "path": "/sd/textures/raid_results.raw",
+      "palette_path": "/sd/palettes/raid_results.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "deposit_result": {
+      "path": "/sd/textures/deposit_result.raw",
+      "palette_path": "/sd/palettes/deposit_result.pal",
+      "sizex": 320,
+      "sizey": 240
+    },
+    "raid": {
+      "path": "/sd/textures/raid.raw",
+      "palette_path": "/sd/palettes/raid.pal",
+      "sizex": 1280,
+      "sizey": 240
+    },
+    "deposit": {
+      "path": "/sd/textures/deposit.raw",
+      "palette_path": "/sd/palettes/deposit.pal",
+      "sizex": 1280,
+      "sizey": 240
     }
   },
   "texturemaps": {
@@ -58,6 +166,96 @@
       "source_texture": "menu_boxes",
       "rows": 1,
       "cols": 2
+    },
+    "battle_bg": {
+      "source_texture": "battle_bg",
+      "rows": 1,
+      "cols": 1
+    },
+    "setup_screen": {
+      "source_texture": "setup_screen",
+      "rows": 1,
+      "cols": 1
+    },
+    "turn_forest": {
+      "source_texture": "turn_forest",
+      "rows": 1,
+      "cols": 1
+    },
+    "init_forest": {
+      "source_texture": "init_forest",
+      "rows": 1,
+      "cols": 1
+    },
+    "turn_desert": {
+      "source_texture": "turn_desert",
+      "rows": 1,
+      "cols": 1
+    },
+    "init_desert": {
+      "source_texture": "init_desert",
+      "rows": 1,
+      "cols": 1
+    },
+    "turn_mountains": {
+      "source_texture": "turn_mountains",
+      "rows": 1,
+      "cols": 1
+    },
+    "init_mountains": {
+      "source_texture": "init_mountains",
+      "rows": 1,
+      "cols": 1
+    },
+    "turn_tundra": {
+      "source_texture": "turn_tundra",
+      "rows": 1,
+      "cols": 1
+    },
+    "init_tundra": {
+      "source_texture": "init_tundra",
+      "rows": 1,
+      "cols": 1
+    },
+    "battle": {
+      "source_texture": "battle",
+      "rows": 1,
+      "cols": 4
+    },
+    "farm_forest": {
+      "source_texture": "farm_forest",
+      "rows": 1,
+      "cols": 4
+    },
+    "farm_desert": {
+      "source_texture": "farm_desert",
+      "rows": 1,
+      "cols": 4
+    },
+    "farm_mountains": {
+      "source_texture": "farm_mountains",
+      "rows": 1,
+      "cols": 4
+    },
+    "raid_results": {
+      "source_texture": "raid_results",
+      "rows": 1,
+      "cols": 1
+    },
+    "deposit_result": {
+      "source_texture": "deposit_result",
+      "rows": 1,
+      "cols": 1
+    },
+    "raid": {
+      "source_texture": "raid",
+      "rows": 1,
+      "cols": 4
+    },
+    "deposit": {
+      "source_texture": "deposit",
+      "rows": 1,
+      "cols": 4
     }
   },
   "animations": {
@@ -78,6 +276,42 @@
       "start_frame": 0,
       "end_frame": 6,
       "time_step_ms": 320
+    },
+    "battle": {
+      "source_map": "battle",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
+    },
+    "farm_forest": {
+      "source_map": "farm_forest",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
+    },
+    "farm_desert": {
+      "source_map": "farm_desert",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
+    },
+    "farm_mountains": {
+      "source_map": "farm_mountains",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
+    },
+    "raid": {
+      "source_map": "raid",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
+    },
+    "deposit": {
+      "source_map": "deposit",
+      "start_frame": 0,
+      "end_frame": 3,
+      "time_step_ms": 750
     }
   },
   "sprites": {
@@ -96,6 +330,54 @@
     "menu_select_highlight": {
       "source_map": "menu_boxes",
       "frame": 1
+    },
+    "some background": {
+      "source_map": "battle_bg",
+      "frame": 0
+    },
+    "setup_screen": {
+      "source_map": "setup_screen",
+      "frame": 0
+    },
+    "turn_forest": {
+      "source_map": "turn_forest",
+      "frame": 0
+    },
+    "init_forest": {
+      "source_map": "init_forest",
+      "frame": 0
+    },
+    "turn_desert": {
+      "source_map": "turn_desert",
+      "frame": 0
+    },
+    "init_desert": {
+      "source_map": "init_desert",
+      "frame": 0
+    },
+    "turn_mountains": {
+      "source_map": "turn_mountains",
+      "frame": 0
+    },
+    "init_mountains": {
+      "source_map": "init_mountains",
+      "frame": 0
+    },
+    "turn_tundra": {
+      "source_map": "turn_tundra",
+      "frame": 0
+    },
+    "init_tundra": {
+      "source_map": "init_tundra",
+      "frame": 0
+    },
+    "raid_results": {
+      "source_map": "raid_results",
+      "frame": 0
+    },
+    "deposit_result": {
+      "source_map": "deposit_result",
+      "frame": 0
     }
   }
 }

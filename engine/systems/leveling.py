@@ -9,8 +9,8 @@ def calc_stats(unit_id, handlers: HandlerContainer):
             f"cannot calculate stats, {unit_id} does not exist in gold_handler"
         )
     # TODO actually work on these equations, temporary for now
-    health_mod = int(10 * math.log(gold + 1))
-    damage_mod = int(10 * math.log(gold + 1))
+    health_mod = int(0.5 * math.log(gold + 1))
+    damage_mod = int(0.5 * math.log(gold + 1))
 
     handlers.health_handler.set_health_mod(unit_id, health_mod)
     handlers.damage_handler.set_damage_mod(unit_id, damage_mod)

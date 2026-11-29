@@ -6,7 +6,11 @@
     "actions_per_unit": 2
   },
   "battle": {
-    "dice_rolls": 6
+    "dice_rolls": 2
+  },
+  "raid": {
+    "actions_needed": 1,
+    "share_taken": 0.5
   },
   "unit": {
     "start_gold": 0,
@@ -24,7 +28,7 @@
     },
     "scout": {
       "base_health": 6,
-      "base_damage": 2
+      "base_damage": 3
     }
   },
   "game": {
@@ -32,8 +36,8 @@
     "winning_gold": 100,
     "farming_rewards": {
       "own": 0,
-      "adjacent": 2,
-      "diagonal": 4
+      "adjacent": 1,
+      "diagonal": 6
     }
   },
   "regions": {

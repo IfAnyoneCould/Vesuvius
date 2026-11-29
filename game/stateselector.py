@@ -95,8 +95,23 @@ class StateSelector:
                 return SelectorReturn("farm", "can only farm\nwith own units")
             return SelectorReturn("farm")
         elif c_type == "castle":
-            # this is where depositing and raiding will be handled
-            pass
+            if len(no_c) <= 0:
+                return SelectorReturn("deposit", "must place at\nleast one unit")
+            elif len(no_c_by_p) > 1:
+                return SelectorReturn("deposit", "can only have\none player's units")
+            if no_c_by_p.get(player_id) is None:
+                return SelectorReturn(
+                    "deposit", "cannot raid/deposit\nwith other\nplayer's units"
+                )
+            elif owner != player_id:
+                if not self.check_types(no_c, "unit"):
+                    return SelectorReturn("raid", "can only raid\nwith units")
+                if len(no_c) > 1:
+                    return SelectorReturn("raid", "can only raid\nwith one unit")
+                return SelectorReturn("raid")
+            elif not self.check_types(no_c, "unit"):
+                return SelectorReturn("deposit", "can only deposit\nwith units")
+            return SelectorReturn("deposit")
         elif c_type == "unit":
             return SelectorReturn(None, "remove unit\nfrom center")
         elif c_type == "empty":

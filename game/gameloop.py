@@ -9,6 +9,8 @@ from game.states.selectorerror import SelectError
 from game.states.playerinit import PlayerInit
 from game.states.turnscreen import TurnScreen
 from game.states.setupscreen import SetupScreen
+from game.states.raid import Raid
+from game.states.deposit import Deposit
 from game.stateselector import StateSelector
 from engine.systems import rfid, checkwin, inits
 from engine.core.container import HandlerContainer
@@ -38,6 +40,8 @@ class Game:
             "start_game": self.start_game,
             "turn_screen": self.turn_screen,  # these two dont really need to be here, but why not
             "setup_screen": self.setup_screen,
+            "raid": self.raid,
+            "deposit": self.deposit,
         }
         self.ids = {}
         self.state_selector = StateSelector(ctx)
@@ -82,7 +86,7 @@ class Game:
 
     def battle(self):
         s = Battle(self.ids, self.ctx)
-        golf = s.run()
+        s.run()
 
     def selector_error(self):
         s = SelectError(self.error, self.ctx)
@@ -102,6 +106,14 @@ class Game:
 
     def setup_screen(self):
         s = SetupScreen(len(self.player_order) + 1, self.ctx)
+        s.run()
+
+    def raid(self):
+        s = Raid(self.ids["center"], self.player_order[self.turn], self.ctx)
+        s.run()
+
+    def deposit(self):
+        s = Deposit(self.ids, self.ctx)
         s.run()
 
     def process_unit_actions(self, ids):
