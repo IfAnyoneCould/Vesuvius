@@ -10,8 +10,10 @@ class RFIDProcessor:
     # NOTE this code is NOT safe, but i doubt that it will ever overflow
     def encode_rfid(self, id, piece, region):
         tag = id.to_bytes(self.config.rfid.id_bytes, self.config.rfid.id_encoding)
-        tag += piece.encode().ljust(self.config.rfid.piece_bytes, b"\x00")
-        tag += region.encode().ljust(self.config.rfid.region_bytes, b"\x00")
+        p_encoded = piece.encode()
+        tag += p_encoded + bytes(self.config.rfid.piece_bytes - len(p_encoded))
+        r_encoded = region.encode()
+        tag += r_encoded + bytes(self.config.rfid.region_bytes - len(r_encoded))
         return tag
 
     def decode_rfid(self, rfid):

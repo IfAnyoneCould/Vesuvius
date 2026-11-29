@@ -56,7 +56,7 @@ class StateSelector:
     def process_center(self, ids):
         center = ids.get("center")
         if center is None:
-            return "empty", None, None
+            return None, "empty", None
         player_info = self.ctx.handlers.player_handler.get_player_from_id(center)
         if player_info["owner"] is None:
             if self.ctx.handlers.region_handler.get_name(center) is None:
