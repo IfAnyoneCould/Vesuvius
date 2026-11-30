@@ -1,5 +1,4 @@
 import framebuf
-
 import engine.core.config as EngineConfig
 import hardware.ioconfig as IOConfig
 import graphics.graphicsconfig as GraphicsConfig
@@ -13,24 +12,34 @@ from engine.core.rfid import RFIDProcessor
 
 
 class GameContext:
-    def __init__(self, mode=None, kind="full") -> None:
+    def __init__(self, block=None, mode=None, kind="full") -> None:
 
         # this isn't really 'minimal' per say rn
         if kind in ["full", "minimal"]:
             self.engine_config = EngineConfig.load_config(mode)
             self.io_config = IOConfig.load_config()
-            self.graphics_config = GraphicsConfig.load_config()
+            if block is None:
+                self.pool = bytearray(76800)
+                self.graphics_config = GraphicsConfig.load_config(self.pool)
+            else:
+                self.graphics_config = GraphicsConfig.load_config(
+                    block["view"][block["lcd_size"] :]
+                )
 
             # not super clean, but better than passing in configs to constructors
             if self.io_config.lcd.bpp != self.graphics_config.textures["normal_bpp"]:
                 raise ValueError("graphics and io configs bpp must match, check both")
 
-            self.buffer = bytearray(
+            buffer_size = (
                 self.io_config.lcd.resx
                 * self.io_config.lcd.resy
                 * self.io_config.lcd.bpp
                 // 8
             )
+            if block is None:
+                self.buffer = bytearray(buffer_size)
+            else:
+                self.buffer = memoryview(block["view"][:buffer_size])
             self.framebuf = framebuf.FrameBuffer(
                 self.buffer,
                 self.io_config.lcd.resx,

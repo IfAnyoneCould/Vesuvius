@@ -19,7 +19,8 @@ class Texture:
         self.row_size = self.w
         self.row_width = self.row_size
         self.row_height = 1
-        self.buf = None
+        self.pool = config.pool
+        self.record = None
         self.mv = None
         self.framebuf = None
         self.palettebuf = None
@@ -33,31 +34,33 @@ class Texture:
                 self.palettebuf = bytearray(f.read())
 
     def gen_buffer(self):
-        self.buf = bytearray(self.row_size * self.bpp // 8)
-        self.mv = memoryview(self.buf)
+        self.mv, self.record = self.pool.take(self.row_size * self.bpp // 8)
+        if self.mv is None:
+            raise ValueError("could not allocate memory for texture")
         if self.palettebuf is not None:
             self.framebuf = framebuf.FrameBuffer(
-                self.buf, self.row_width, self.row_height, framebuf.GS4_HMSB
+                self.mv, self.row_width, self.row_height, framebuf.GS4_HMSB
             )
             self.palette = framebuf.FrameBuffer(
                 self.palettebuf, len(self.palettebuf) // 2, 1, framebuf.RGB565
             )
 
     def load_row(self, row):
-        if self.buf is None:
+        if self.mv is None:
             raise ValueError("Texture.load_row() requires a generated buffer")
         bytes_per_row = self.row_size * self.bpp // 8
         offset = row * bytes_per_row
         self.sd.use_sd()
         with open(self.path, "rb") as t:
             t.seek(offset)
-            bytes_read = t.readinto(self.buf)
+            bytes_read = t.readinto(self.mv)
         if bytes_read != bytes_per_row:
             raise ValueError(f"loading row {row} from texture {self.path} failed")
         return self.mv
 
     def unload(self):
-        self.buf = None
+        self.pool.give(self.record)
+        self.record = None
         self.mv = None
         self.framebuf = None
         self.palette = None
@@ -66,4 +69,4 @@ class Texture:
         return self.palettebuf is not None
 
     def is_loaded(self):
-        return self.buf is not None
+        return self.mv is not None

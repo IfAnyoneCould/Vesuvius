@@ -1,9 +1,18 @@
+LCD_BLOCK_SIZE = 153600
+GRAPHICS_BLOCK_SIZE = 76800
+GC_THRESHOLD = 8192
+block = bytearray(LCD_BLOCK_SIZE + GRAPHICS_BLOCK_SIZE)
+view = memoryview(block)
+
+import gc
+
+gc.threshold(GC_THRESHOLD)
+
 from game.context import GameContext
 from game.gameloop import Game
 from game.states.displayerror import display_error
 import machine
 import time
-import gc
 
 
 def main():
@@ -12,7 +21,13 @@ def main():
     while True:
         try:
             if ctx is None:
-                ctx = GameContext()
+                ctx = GameContext(
+                    block={
+                        "view": view,
+                        "lcd_size": LCD_BLOCK_SIZE,
+                        "graphics_size": GRAPHICS_BLOCK_SIZE,
+                    }
+                )
             game = Game(ctx)
             game.loop()
 
