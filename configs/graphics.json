@@ -99,9 +99,9 @@
       "sizey": 240
     },
     "farm_forest": {
-      "path": "/sd/textures/farm_forest.raw",
-      "palette_path": "/sd/palettes/farm_forest.pal",
-      "sizex": 1280,
+      "path": "/sd/textures/farm_forest_16.raw",
+      "palette_path": "/sd/palettes/farm_forest_16.pal",
+      "sizex": 6080,
       "sizey": 240
     },
     "farm_desert": {
@@ -111,9 +111,9 @@
       "sizey": 240
     },
     "farm_mountains": {
-      "path": "/sd/textures/farm_mountains.raw",
-      "palette_path": "/sd/palettes/farm_mountains.pal",
-      "sizex": 1280,
+      "path": "/sd/textures/farm_mountains_16.raw",
+      "palette_path": "/sd/palettes/farm_mountains_16.pal",
+      "sizex": 6080,
       "sizey": 240
     },
     "raid_results": {
@@ -255,7 +255,7 @@
     "farm_forest": {
       "source_texture": "farm_forest",
       "rows": 1,
-      "cols": 4
+      "cols": 19
     },
     "farm_desert": {
       "source_texture": "farm_desert",
@@ -265,7 +265,7 @@
     "farm_mountains": {
       "source_texture": "farm_mountains",
       "rows": 1,
-      "cols": 4
+      "cols": 19
     },
     "raid_results": {
       "source_texture": "raid_results",
@@ -341,8 +341,8 @@
     "farm_forest": {
       "source_map": "farm_forest",
       "start_frame": 0,
-      "end_frame": 3,
-      "time_step_ms": 750
+      "end_frame": 18,
+      "time_step_ms": 167
     },
     "farm_desert": {
       "source_map": "farm_desert",
@@ -353,8 +353,8 @@
     "farm_mountains": {
       "source_map": "farm_mountains",
       "start_frame": 0,
-      "end_frame": 3,
-      "time_step_ms": 750
+      "end_frame": 18,
+      "time_step_ms": 167
     },
     "raid": {
       "source_map": "raid",
