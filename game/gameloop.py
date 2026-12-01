@@ -185,12 +185,20 @@ class Game:
                         raise ValueError("initplayer state failed")
 
                     for p, id in to_write.items():
+                        written = False
                         tag = self.ctx.handlers.rfid_handler.get(id)
-                        if not self.ctx.rfid_processor.write_position(p, tag):
-                            raise ValueError(
-                                "writing player data failed"
-                            )  # raising is dumh here, just want to try this for testing
-
+                        while not written:
+                            try:
+                                if not self.ctx.rfid_processor.write_position(p, tag):
+                                    self.error = (
+                                        f"write failed\non spot {p},\ntry again"
+                                    )
+                                    self.selector_error()
+                                else:
+                                    written = True
+                            except ValueError:
+                                self.error = f"write failed\non spot {p},\ntry again"
+                                self.selector_error()
                     self.player_order.append(player_id)
 
         self.started = True
