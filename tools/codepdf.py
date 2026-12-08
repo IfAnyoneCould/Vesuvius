@@ -1,6 +1,7 @@
 # NOTE this file was written by an AI (Claude), not me. it's just a helper for turning the
 # code into a pdf for the class and is not part of the game or the code submission
-# usage: uv run --with reportlab --with pygments python tools/codepdf.py code.pdf --project --configs --size 8 --color --flow --gutter-rule
+# usage: uv run --with reportlab --with pygments python tools/codepdf.py code.pdf --project --configs --size 8 --color --flow --gutter-rule --tree
+# --tree adds file tree pages at the front with the page each file starts on
 
 import argparse
 import fnmatch
@@ -129,13 +130,95 @@ def layout(files, args, rows_per_page, chars):
     return pages
 
 
-def render(pages, args, out):
+TREE_SIZE = 9.5
+TREE_LH = 13
+
+
+def start_pages(pages):
+    starts = {}
+    for i, page in enumerate(pages):
+        if not page["cont"]:
+            starts.setdefault(page["file"], i)
+        for name in page.get("starts", []):
+            starts.setdefault(name, i)
+    return starts
+
+
+def tree_rows(names, title):
+    # [(text, file or None)] in the same order as the files, so page numbers only go up
+    root = {}
+    for n in names:
+        node = root
+        parts = n.split("/")
+        for d in parts[:-1]:
+            node = node.setdefault(d + "/", {})
+        node[parts[-1]] = n
+    rows = [(title + "/", None)]
+
+    def walk(node, prefix):
+        items = list(node.items())
+        for i, (k, v) in enumerate(items):
+            last = i == len(items) - 1
+            rows.append((prefix + ("└── " if last else "├── ") + k, v if isinstance(v, str) else None))
+            if isinstance(v, dict):
+                walk(v, prefix + ("    " if last else "│   "))
+
+    walk(root, "")
+    return rows
+
+
+def tree_page_count(rows):
+    per = int((H - 2 * MARGIN - HEADER_H - FOOTER_H - 30) // TREE_LH)
+    return [rows[i : i + per] for i in range(0, len(rows), per)]
+
+
+def render_tree(c, chunks, starts, offset, total, args):
+    for pn, chunk in enumerate(chunks, 1):
+        top = H - MARGIN
+        c.setFont("mono-b", 11)
+        c.setFillColorRGB(0, 0, 0)
+        c.drawString(MARGIN, top - 12, "file tree" + (" (continued)" if pn > 1 else ""))
+        c.setFont("mono", 9)
+        c.setFillColorRGB(*GRAY)
+        c.drawRightString(W - MARGIN, top - 12, args.title)
+        c.setStrokeColorRGB(*RULE)
+        c.setLineWidth(0.6)
+        c.line(MARGIN, top - HEADER_H + 8, W - MARGIN, top - HEADER_H + 8)
+        y = top - HEADER_H - TREE_LH + 2
+        if pn == 1:
+            c.setFont("mono", 8.5)
+            c.drawString(MARGIN, y, "numbers on the right are the page each file starts on")
+            y -= TREE_LH * 1.6
+        right = W - MARGIN
+        for text, f in chunk:
+            c.setFont("mono-b" if f is None else "mono", TREE_SIZE)
+            c.setFillColorRGB(0, 0, 0)
+            c.drawString(MARGIN, y, text)
+            if f is not None:
+                num = str(starts[f] + offset + 1)
+                c.drawRightString(right, y, num)
+                x0 = MARGIN + pdfmetrics.stringWidth(text + " ", "mono", TREE_SIZE)
+                x1 = right - pdfmetrics.stringWidth(" " + num, "mono", TREE_SIZE)
+                dot = pdfmetrics.stringWidth(".", "mono", TREE_SIZE)
+                c.setFillColorRGB(*RULE)
+                c.drawString(x0, y, "." * max(int((x1 - x0) // dot), 0))
+            y -= TREE_LH
+        c.setFont("mono", 8)
+        c.setFillColorRGB(*GRAY)
+        c.drawCentredString(W / 2, MARGIN, f"page {pn} of {total}")
+        c.showPage()
+
+
+def render(pages, args, out, tree=None):
     c = canvas.Canvas(out, pagesize=letter)
     c.setTitle(args.title)
     lh = args.size * 1.25
     gutter = pdfmetrics.stringWidth("0000", "mono", args.size) + 10
-    total = len(pages)
-    for pn, page in enumerate(pages, 1):
+    offset = len(tree) if tree else 0
+    total = len(pages) + offset
+    if tree:
+        render_tree(c, tree, start_pages(pages), offset, total, args)
+    for pn, page in enumerate(pages, offset + 1):
         top = H - MARGIN
         # header
         name = page["file"]
@@ -197,6 +280,7 @@ def main():
     p.add_argument("--style", default="default")
     p.add_argument("--flow", action="store_true")
     p.add_argument("--gutter-rule", action="store_true")
+    p.add_argument("--tree", action="store_true", help="file tree pages at the front")
     args = p.parse_args()
 
     names = project_files(args.root, args.configs) if args.project else args.files
@@ -207,8 +291,9 @@ def main():
     gutter = pdfmetrics.stringWidth("0000", "mono", args.size) + 10
     chars = int((W - 2 * MARGIN - gutter) // pdfmetrics.stringWidth("m", "mono", args.size))
     pages = layout(files, args, rows_per_page, chars)
-    render(pages, args, args.out)
-    print(args.out, len(pages), "pages,", rows_per_page, "lines/page,", chars, "chars/line")
+    tree = tree_page_count(tree_rows([n for _, n in files], args.title)) if args.tree else None
+    render(pages, args, args.out, tree)
+    print(args.out, len(pages) + (len(tree) if tree else 0), "pages,", rows_per_page, "lines/page,", chars, "chars/line")
 
 
 main()

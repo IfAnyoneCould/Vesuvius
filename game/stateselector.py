@@ -11,37 +11,42 @@ class StateSelector:
     def __init__(self, ctx: GameContext) -> None:
         self.ctx = ctx
 
-    def verify_player_init(self, rfids):
+    def verify_player_init(self, rfids, p_order):
         center = rfids.get("center")
         if center is None:
-            return False
+            return "no piece\nin center"
 
         if center[1] != "castle":
-            return False
+            return "center piece\nmust be castle"
 
         region = self.ctx.handlers.region_handler.get_id(center[2])
         if region is None:
-            return False
+            return "bad region id\ntry again"
         if self.ctx.handlers.player_handler.get_player_from_region(region) is not None:
-            return False
+            return "region already\nassigned"
+        if self.ctx.engine_config.player.count == 2 and len(p_order) > 0:
+            other_r = self.ctx.handlers.player_handler.get_region(p_order[0])
+            d = self.ctx.handlers.region_handler.get_adjacency(other_r, region)
+            if d != "diagonal":
+                return "in two player\nmode, players\nmust be\ndiagonal"
 
         no_c = [id for p, id in rfids.items() if p != "center"]
 
         if len(no_c) != self.ctx.engine_config.player.units:
-            return False
+            return f"must place {self.ctx.engine_config.player.units}\nnon-center units"
 
         for u in no_c:
             if self.ctx.handlers.rfid_handler.get(u[0]) is not None:
-                return False
+                return "peice already\nin use"
 
             # there are some names that break this, but i doubt it will be a problem
             if getattr(self.ctx.engine_config.unit, u[1], None) is None:
-                return False
+                return "unit not recognized\ntry again"
 
             if u[2] != center[2]:
-                return False
+                return "unit region must\nmatch center\nregion"
 
-        return True
+        return None
 
     def non_center_by_player(self, no_c):
         s: dict[int | str, list] = {}

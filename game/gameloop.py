@@ -1,3 +1,4 @@
+from engine.core.config import load_config
 from game.context import GameContext
 from game.states.farm import Farm
 from game.states.modeselect import ModeSelect
@@ -67,7 +68,11 @@ class Game:
     def mode_select(self):
         s = ModeSelect(self.ctx)
         mode = s.run()
-        if mode == "standard":
+        if mode == "4 player":
+            self.ctx.engine_config = load_config()
+            self.set_state("start_game")
+        elif mode == "2 player":
+            self.ctx.engine_config = load_config("two_player")
             self.set_state("start_game")
         elif mode == "back":
             self.go_back_state()
@@ -173,8 +178,9 @@ class Game:
                     self.error = "scan failed,\ntry again"
                     self.selector_error()
                     continue
-                if not self.state_selector.verify_player_init(ids):
-                    self.error = "bad setup\nfor player init"
+                err = self.state_selector.verify_player_init(ids, self.player_order)
+                if err is not None:
+                    self.error = err
                     self.selector_error()
                 else:
                     s = PlayerInit(ids, self.ctx)

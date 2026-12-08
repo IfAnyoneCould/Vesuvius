@@ -1,6 +1,7 @@
 from hardware.ioconfig import IoConfig
 from hardware.spi import SPIHandler
 from drivers.mfrc522 import MFRC522
+import time
 
 
 class Scanners:
@@ -21,6 +22,7 @@ class Scanners:
         ]
         for scanner in self.scanners:
             scanner.init()
+            scanner.antenna_on(False)
 
     def get_position_from_index(self, index):
         return next(
@@ -45,18 +47,23 @@ class Scanners:
         return self.poll_scanner(self.scanners[index])
 
     def poll_scanner(self, scanner: MFRC522):
+        scanner.antenna_on()
+        time.sleep_ms(20)
         if not self.select_tag(scanner):
+            scanner.antenna_on(False)
             return
         result = b""
         start = int(self.config.scanners.memory_block.start, 16)
         end = int(self.config.scanners.memory_block.end, 16)
         for addr in range(start, end, self.config.scanners.memory_block.pages_per_read):
             stat, data = scanner.read(addr)
-            if stat == scanner.ERR:
+            if stat != scanner.OK or len(data) != 16:
+                scanner.antenna_on(False)
                 raise ValueError(
                     f"failed to read address {addr}"
                 )  # ik its the wrong error type, idk what's the right one
             result += bytes(data)
+        scanner.antenna_on(False)
         return result[: (end - start) * self.config.scanners.memory_block.page_size]
 
     def check_write(self, index, tag):
@@ -65,9 +72,13 @@ class Scanners:
 
     def write_index(self, index, tag):
         scanner = self.scanners[index]
+        scanner.antenna_on()
+        time.sleep_ms(20)
         if not self.select_tag(scanner):
+            scanner.antenna_on(False)
             return False
         if not scanner.IsNTAG():
+            scanner.antenna_on(False)
             return False
         start = int(self.config.scanners.memory_block.start, 16)
         end = int(self.config.scanners.memory_block.end, 16)
@@ -77,9 +88,11 @@ class Scanners:
             data = tag[i * page_size : (i + 1) * page_size]
             stat = scanner.writeNTAGPage(addr, list(data))
             if stat == scanner.ERR:
+                scanner.antenna_on(False)
                 raise ValueError(
                     f"writing data {data} to address {addr} on scanner {index} failed"
                 )  # ik this is the wrong error type, but idk the correct one
+        scanner.antenna_on(False)
         return self.check_write(index, tag)
 
     def write_position(self, position, tag):

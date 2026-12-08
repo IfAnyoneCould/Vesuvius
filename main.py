@@ -56,7 +56,9 @@ def main():
                 time.sleep(0.5)
             else:
                 try:
-                    ctx = GameContext(kind="minimal")
+                    ctx = GameContext(
+                        kind="minimal", block={"view": view, "lcd_size": LCD_BLOCK_SIZE}
+                    )
                     display_error(ctx, e)
                     ctx = None
                     time.sleep(5)
