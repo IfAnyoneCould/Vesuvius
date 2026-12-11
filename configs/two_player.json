@@ -1,5 +1,6 @@
 {
   "player": {
-    "count": 2
+    "count": 2,
+    "actions_per_unit": 3
   }
 }
